@@ -8,6 +8,26 @@
 
 /* playful colourful edition */
 :root{--bg:#fff6fb;--paper:#ffffff;--ink:#392c4a;--muted:#88768f;--accent:#ed6aa7;--line:#f5cfe1;--soft:#ffe5f0;--green:#4b9b82}body{background:radial-gradient(circle at 8% 4%,#ffe2ee 0,transparent 24%),radial-gradient(circle at 94% 18%,#e2f4ff 0,transparent 22%),#fff8e9;color:var(--ink);font-family:'Trebuchet MS',Arial,sans-serif}h1{font-family:Georgia,serif;color:#784d91}.hero{position:relative}.hero:before{content:'✦  ♡  ✿';display:block;color:#ee8ab7;font-size:22px;letter-spacing:9px;margin-bottom:8px}.eyebrow{color:#b06b9d}.panel,.toolbar,.day-card,.detail-block{box-shadow:0 5px 18px #bd83a51a;border-radius:22px}.panel{border-color:#f6d5e6}.progress{background:#fce3ed}.bar{background:linear-gradient(90deg,#f27eae,#a88be9,#77c9c2)}.btn.primary{background:linear-gradient(110deg,#ee70a9,#a77de0);border:0}.btn{background:#fff5fa;border-color:#f4cde0}.day-card:nth-of-type(odd){background:#fffdf4}.day-card:nth-of-type(even){background:#f7f2ff}.day-card.active{border:2px solid #e989b7}.day-num{background:linear-gradient(135deg,#ffe0ee,#e9e1ff);color:#965c9b;border-radius:15px}.status{color:#548c78}.modal{background:linear-gradient(160deg,#fff6fb,#f5f3ff)}.detail-block{border-color:#f2d5e8}.pill{background:#fce1ef;color:#a14f83}.avatar{background:linear-gradient(135deg,#ffe0ee,#e4e1ff)}.vibe-card{display:flex;align-items:center;gap:13px;padding:14px;border-radius:20px;background:linear-gradient(110deg,#fff0f7,#eef5ff);border:1px solid #f4d2e6;margin-top:12px}.vibe-face{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;font-size:34px;background:#fff;box-shadow:0 3px 10px #b68aa522}.vibe-copy strong{display:block;font-size:14px;color:#754b86;margin-bottom:4px}.vibe-copy p{margin:0;font:12px/1.5 Arial,sans-serif;color:#66566d}.sticker{display:inline-block;padding:4px 8px;border-radius:30px;background:#fff;border:1px dashed #eaa3c5;font:10px Arial,sans-serif;color:#a45b8a;margin-top:6px}@media(min-width:600px){.panel{padding:19px}.vibe-card{padding:17px}}
+
+/* Responsive full-screen layout: phones, tablets and laptops */
+html{min-height:100%;}body{min-height:100vh;}
+main{width:100%;max-width:1600px;margin:0 auto;padding:clamp(12px,2vw,30px) clamp(12px,2.2vw,36px) 48px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(10px,1.2vw,18px);align-content:start;}
+.hero{grid-column:1/-1;padding:clamp(16px,2.2vw,30px) 8px 12px;}
+main>section.panel:nth-of-type(1){grid-column:span 6;}
+main>section.panel:nth-of-type(2){grid-column:span 6;}
+main>section.panel:nth-of-type(3){grid-column:span 6;}
+main>section.panel:nth-of-type(4){grid-column:span 6;}
+main>section#analyticsPanel{grid-column:1/-1;}
+main>.toolbar{grid-column:1/-1;margin:0;}
+#days{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;}
+#days>.section-title{grid-column:1/-1;margin:14px 4px 0;}
+#days>.day-card{margin:0;min-width:0;height:100%;}footer{grid-column:1/-1;}
+.panel{min-width:0;height:100%;} .field,select,button{max-width:100%;} .day-meta strong{overflow-wrap:anywhere;}
+@media(min-width:1100px){#days{grid-template-columns:repeat(5,minmax(0,1fr));}.hero h1{font-size:clamp(34px,3vw,48px)}.panel{padding:clamp(18px,1.5vw,26px)}.modal{width:min(900px,92vw);}}
+@media(min-width:700px) and (max-width:1099px){#days{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:699px){main{display:block;padding:10px 12px 34px;}main>.panel,main>.toolbar{margin:10px 0;}#days{display:block;}#days>.section-title{margin:18px 4px 8px;}#days>.day-card{margin:8px 0;min-height:64px;padding:12px;} .hero{padding:18px 8px 12px;}h1{font-size:29px}.settings-grid{grid-template-columns:1fr 1fr;gap:8px}.panel{padding:14px}.toolbar{position:sticky;top:0;z-index:5;box-shadow:0 5px 15px #bd83a522;background:#fffaff}.toolbar select{min-width:0}.modal-backdrop{align-items:flex-end;padding:0}.modal{width:100%;max-height:92dvh;border-radius:22px 22px 0 0;padding:16px 14px calc(24px + env(safe-area-inset-bottom));}.btn,.field{min-height:42px}.day-meta strong{font-size:14px}}
+@media(max-width:360px){.settings-grid{grid-template-columns:1fr}.panel-head{font-size:10px}.day-card{gap:8px}.day-num{width:36px;height:36px}}
+
 </style></head><body><main>
 <header class="hero"><div class="eyebrow">little moments · little chapters</div><h1>My 100-Day Diary</h1><div class="sub">Your gentle little Instagram content planner ♡</div></header>
 <section class="panel"><div class="panel-head"><span>LANGUAGE / MOZHI</span><select class="field" id="languageSelect" style="max-width:170px"><option value="en">English</option><option value="ta">Tanglish</option></select></div><p class="reminder-note" id="languageHint" style="margin-bottom:0">Choose how you want to read your planner.</p><div class="vibe-card" id="vibeCard"><div class="vibe-face" id="vibeFace">🐣</div><div class="vibe-copy"><strong id="vibeTitle">Tiny steps count!</strong><p id="vibeText">Your first post does not need to be perfect. Start with one little moment.</p><span class="sticker" id="vibeSticker">YOU GOT THIS</span></div></div></section>
