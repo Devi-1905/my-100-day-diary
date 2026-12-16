@@ -161,11 +161,9 @@
       const observer = new MutationObserver(() => {
         addEditor();
         if (backdrop.classList.contains("show")) showSavedContent(getDay());
+        else { closeEditor(); byId("customDayStatus").textContent = ""; }
       });
-      observer.observe(backdrop, {
-  attributes: true,
-  attributeFilter: ["class"]
-});
+      observer.observe(backdrop, { attributes: true, attributeFilter: ["class"] });
     }
   }
 
