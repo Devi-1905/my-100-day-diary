@@ -1,16 +1,1 @@
-{
-  "name": "My 100-Day Diary",
-  "short_name": "100-Day Diary",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#f8f3ef",
-  "theme_color": "#f7eee8",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
-}
+{"name":"My 100-Day Diary","short_name":"100-Day Diary","start_url":"./","display":"standalone","background_color":"#f8f3ef","theme_color":"#f7eee8","description":"Your personal 100-day aesthetic lifestyle Instagram planner.","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
