@@ -162,7 +162,10 @@
         addEditor();
         if (backdrop.classList.contains("show")) showSavedContent(getDay());
       });
-      observer.observe(backdrop, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
+      observer.observe(backdrop, {
+  attributes: true,
+  attributeFilter: ["class"]
+});
     }
   }
 
