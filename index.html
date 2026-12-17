@@ -49,10 +49,34 @@ main{width:100%;max-width:none;min-height:100vh;padding:clamp(14px,2vw,34px) cla
 @media(max-width:699px){main{padding:10px 12px 35px}.hero h1{font-size:34px}.meme-ribbon{margin:8px 0;padding:10px}.panel,.toolbar{box-shadow:0 5px 0 #f6d9e8,0 8px 18px #8b5c8b12;}}
 
 
-html.dark{--bg:#1d1826;--paper:#29222f;--ink:#f3e9f5;--muted:#bfaec6;--line:#4d3d55;--soft:#3a2f44}
-html.dark body,html.dark .modal{background:var(--bg);color:var(--ink)}
-html.dark :is(.panel,.panel:nth-of-type(odd),.toolbar,.day-card,.day-card:nth-of-type(n),.detail-block,.btn:not(.primary),.field,.vibe-card,.meme-ribbon,.close){background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:none}
-html.dark :is(h1,h2,h3,p,li,small,strong,.panel-head,.day-meta strong,.section-title,.vibe-copy strong,.vibe-copy p){color:var(--ink);text-shadow:none}
+html.dark{color-scheme:dark;--bg:#140f24;--paper:#221a38;--ink:#f6f0ff;--muted:#b9abd6;--line:#463670;--soft:#33264f;--accent:#ff7ab8;--green:#6fe3bd}
+html.dark body{background:radial-gradient(circle at 0 0,#4a1d55 0,transparent 38%),radial-gradient(circle at 100% 12%,#123f55 0,transparent 36%),radial-gradient(circle at 70% 100%,#33206b 0,transparent 42%),#140f24;background-attachment:fixed;color:var(--ink)}
+html.dark .modal{background:linear-gradient(165deg,#271a41,#161127 60%,#14202f);color:var(--ink);border:1px solid #6d4f9e;box-shadow:0 -10px 50px #000a}
+html.dark .modal-backdrop{background:#07040fcc}
+html.dark :is(.panel,.panel:nth-of-type(n),.detail-block){background:linear-gradient(150deg,#2a1f45,#1d1832);border:1px solid #4b3875;box-shadow:0 10px 26px #0006,inset 0 1px 0 #ffffff12}
+html.dark #todayPanel{background:linear-gradient(140deg,#4b2160,#2a2358 55%,#173d52);border-color:#a85fae;box-shadow:0 10px 34px #b4479955}
+html.dark .toolbar{background:#1d1733f2;border:1px solid #4b3875;box-shadow:0 8px 22px #0007}
+html.dark :is(.btn:not(.primary),.field,.close,select){background:#171129;color:var(--ink);border:1px solid #58428a;box-shadow:none}
+html.dark .btn.primary{background:linear-gradient(110deg,#d93f86,#7656d6,#278f93);color:#fff;border:0;box-shadow:0 6px 18px #8a4bd055}
+html.dark .field::placeholder{color:#8d7fae}
+html.dark .day-card:nth-of-type(n){background:linear-gradient(120deg,#2b1d40,#1e1833);border:1px solid #4b3875;border-left:5px solid #ff7ab8;box-shadow:0 6px 16px #0005}
+html.dark .day-card:nth-of-type(4n+2){border-left-color:#5ed3f3}
+html.dark .day-card:nth-of-type(4n+3){border-left-color:#b194ff}
+html.dark .day-card:nth-of-type(4n){border-left-color:#ffd166}
+html.dark .day-card.done:nth-of-type(n){background:linear-gradient(120deg,#163a38,#1b2237);border-left-color:#6fe3bd}
+html.dark :is(.day-num,.avatar){background:linear-gradient(135deg,#6b2d68,#3d3278);color:#fff;box-shadow:none}
+html.dark .vibe-card{background:linear-gradient(120deg,#3a1f4a,#1d2c48);border-color:#a85fae;box-shadow:none}
+html.dark .meme-ribbon{background:linear-gradient(90deg,#3a1d45,#1f2c4c,#3a2c2a);border-color:#8d5f9c;color:#ffe3f3}
+html.dark :is(.vibe-face,.sticker){background:#140f24;color:#ffb3d6;box-shadow:none}
+html.dark .pill{background:#47234f;color:#ffc1e0}
+html.dark .progress{background:#120d22}
+html.dark :is(h1,h2,h3,p,li,small,strong,.day-meta strong,.vibe-copy strong,.vibe-copy p){color:var(--ink);text-shadow:none}
+html.dark h1{color:#ffd6ec;text-shadow:0 0 22px #ff7ab877}
+html.dark :is(.panel-head,.panel-head span,.panel-head strong,.section-title){color:#ff9fcd}
+html.dark :is(.muted,.reminder-note,.field-label,.sub,.eyebrow,.day-meta small){color:var(--muted)}
+html.dark .status{color:var(--green)}
+html.dark .checkline{border-color:#ffffff1f}
+html.dark input[type=checkbox]{accent-color:#ff7ab8}
 </style></head><body><main>
 <header class="hero"><div class="eyebrow">little moments · little chapters</div><h1>My 100-Day Diary</h1><div class="sub">Your gentle little Instagram content planner ♡</div></header>
 <div class="meme-ribbon" id="memeRibbon"><span class="meme-emoji">🐣</span><span id="memeRibbonText">Creator mode: ON. Small steps, big dreams!</span><span class="meme-emoji">✨</span></div>
