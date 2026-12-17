@@ -15,31 +15,69 @@
   let loadingCloud = false;
 
   // Create login panel
-  const panel = document.createElement('section');
-  panel.className = 'panel';
-  panel.id = 'accountPanel';
-  panel.innerHTML = `
-    <div class="panel-head">
-      <strong>YOUR PRIVATE DIARY ACCOUNT</strong>
-      <span id="accountStatus">Not signed in</span>
-    </div>
-    <input class="field" id="accountEmail"
-      type="email" placeholder="Email address">
-    <input class="field" id="accountPassword"
-      type="password" placeholder="Password"
-      style="margin-top:8px">
-    <div class="row" style="margin-top:10px">
-      <button class="btn primary" id="signupBtn">Sign up</button>
-      <button class="btn" id="loginBtn">Log in</button>
-    </div>
-    <button class="btn" id="logoutBtn"
-      style="display:none;margin-top:8px">Log out</button>
-    <p class="reminder-note" id="accountMessage">
-      Create an account to keep your diary private and synced.
-    </p>
-  `;
+  const overlay = document.createElement('div');
+overlay.id = 'accountOverlay';
 
-  document.querySelector('main').prepend(panel);
+overlay.style.cssText = `
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:rgba(0,0,0,.65);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+`;
+
+const panel = document.createElement('section');
+panel.className = 'panel';
+panel.style.cssText = `
+  width:100%;
+  max-width:380px;
+  margin:0;
+  box-sizing:border-box;
+`;
+
+panel.innerHTML = `
+  <div class="panel-head">
+    <strong>YOUR PRIVATE DIARY</strong>
+    <span>Account</span>
+  </div>
+
+  <p>Create an account or log in to access your diary.</p>
+
+  <input class="field" id="accountEmail"
+    type="email" placeholder="Email address">
+
+  <input class="field" id="accountPassword"
+    type="password" placeholder="Password"
+    style="margin-top:10px">
+
+  <div class="row" style="margin-top:14px">
+    <button class="btn primary" id="signupBtn">Sign up</button>
+    <button class="btn" id="loginBtn">Log in</button>
+  </div>
+
+  <p class="reminder-note" id="accountMessage">
+    Your diary is private to your account.
+  </p>
+`;
+
+overlay.appendChild(panel);
+document.body.appendChild(overlay);
+
+const accountBadge = document.createElement('button');
+accountBadge.id = 'accountBadge';
+accountBadge.className = 'btn';
+accountBadge.textContent = 'My Account';
+accountBadge.style.cssText = `
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  z-index:9998;
+  display:none;
+`;
+document.body.appendChild(accountBadge);
 
   const $ = id => document.getElementById(id);
   const message = text => $('accountMessage').textContent = text;
@@ -81,14 +119,20 @@
   };
 
   // Account logout
-  $('logoutBtn').onclick = async () => {
-    if (!confirm('Log out of this diary account?')) return;
+  accountBadge.onclick = async () => {
+  if (!confirm('Log out of your diary account?')) return;
 
-    await client.auth.signOut();
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(CUSTOM_KEY);
-    location.reload();
-  };
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    message('Logout issue: ' + error.message);
+    return;
+  }
+
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(CUSTOM_KEY);
+  location.reload();
+};
 
   function scheduleCloudSave() {
     if (!currentUser || loadingCloud) return;
@@ -124,10 +168,9 @@
     currentUser = user;
     loadingCloud = true;
 
-    $('accountStatus').textContent = user.email;
-    $('logoutBtn').style.display = 'block';
-    $('signupBtn').style.display = 'none';
-    $('loginBtn').style.display = 'none';
+    accountBadge.textContent = user.email + ' · Log out';
+    $('accountOverlay').style.display = 'none';
+accountBadge.style.display = 'block';
 
     message('Loading your private diary...');
 
