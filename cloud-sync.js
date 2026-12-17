@@ -29,7 +29,7 @@ overlay.style.cssText = `
   padding:20px;
 `;
 
-const panel = .createElement('section');
+const panel = document.createElement('section');
 panel.className = 'panel';
 panel.style.cssText = `
   width:100%;
@@ -61,66 +61,13 @@ panel.innerHTML = `
   <p class="reminder-note" id="accountMessage">
     Your diary is private to your account.
   </p>
+  <button class="btn" id="skipLoginBtn" style="width:100%;margin-top:6px">Continue without account</button>
 `;
 
 overlay.appendChild(panel);
 document.body.appendChild(overlay);
 
-const accountBadge = document.createElement('button');
-accountBadge.id = 'accountBadge';
-accountBadge.className = 'btn';
-accountBadge.type = 'button';
-accountBadge.title = 'Diary Account';
-accountBadge.setAttribute('aria-label', 'Diary Account');
-accountBadge.innerHTML = '👤';
-accountBadge.style.cssText = `
-  display:none;
-  width:42px;
-  height:42px;
-  padding:0;
-  border-radius:50%;
-  align-items:center;
-  justify-content:center;
-  font-size:20px;
-`;
-
-const accountMenu = document.createElement('div');
-accountMenu.id = 'accountMenu';
-accountMenu.style.cssText = `
-  display:none;
-  position:fixed;
-  right:14px;
-  top:70px;
-  z-index:100000;
-  width:250px;
-  padding:16px;
-  border-radius:16px;
-  background:var(--card, #fff);
-  color:var(--text, #222);
-  border:1px solid var(--border, #ddd);
-  box-shadow:0 8px 30px rgba(0,0,0,.18);
-`;
-
-accountMenu.innerHTML = `
-  <strong id="accountEmailLabel">Diary Account</strong>
-  <p id="accountSignedEmail" style="font-size:13px;overflow-wrap:anywhere"></p>
-  <button class="btn" id="accountLogoutBtn" style="width:100%">
-    Log out
-  </button>
-`;
-
-const accountToolbarSlot = document.getElementById('accountToolbarSlot');
-if (accountToolbarSlot) {
-  accountToolbarSlot.appendChild(accountBadge);
-} else {
-  document.body.appendChild(accountBadge);
-}
-document.body.appendChild(accountMenu);
-
-accountBadge.onclick = () => {
-  accountMenu.style.display =
-    accountMenu.style.display === 'none' ? 'block' : 'none';
-};
+const accountBadge = { style: {} };
 
   const $ = id => document.getElementById(id);
   const message = text => $('accountMessage').textContent = text;
@@ -161,8 +108,10 @@ accountBadge.onclick = () => {
     if (error) message(error.message);
   };
 
+  $('skipLoginBtn').onclick = () => { overlay.style.display = 'none'; };
+
   // Account logout
-  $('accountLogoutBtn').onclick = async () => {
+  const doLogout = async () => {
   if (!confirm('Log out of your diary account?')) return;
 
   const { error } = await client.auth.signOut();
@@ -211,8 +160,7 @@ accountBadge.onclick = () => {
     currentUser = user;
     loadingCloud = true;
 
-    $('accountSignedEmail').textContent = user.email;
-    $('accountOverlay').style.display = 'none';
+        $('accountOverlay').style.display = 'none';
 accountBadge.style.display = 'flex';
 
     message('Loading your private diary...');
@@ -306,4 +254,13 @@ accountBadge.style.display = 'flex';
       loadDiary(session.user);
     }
   });
+
+  window.diaryCloud = {
+    getUser: () => currentUser,
+    showLogin: () => { overlay.style.display = 'flex'; },
+    logout: doLogout,
+    changePassword: async pw => (await client.auth.updateUser({ password: pw })).error
+  };
+  document.dispatchEvent(new Event('diaryCloudReady'));
+  client.auth.onAuthStateChange(() => document.dispatchEvent(new Event('diaryAuthChanged')));
 })();

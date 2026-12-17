@@ -12,7 +12,7 @@
 /* Responsive full-screen layout: phones, tablets and laptops */
 html{min-height:100%;}body{min-height:100vh;}
 main{width:100%;max-width:1600px;margin:0 auto;padding:clamp(12px,2vw,30px) clamp(12px,2.2vw,36px) 48px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(10px,1.2vw,18px);align-content:start;}
-.hero{grid-column:1/-1;padding:clamp(16px,2.2vw,30px) 8px 12px;}
+.hero{position:relative;text-align:center;grid-column:1/-1;padding:clamp(16px,2.2vw,30px) 8px 12px;}
 main>section.panel:nth-of-type(1){grid-column:span 6;}
 main>section.panel:nth-of-type(2){grid-column:span 6;}
 main>section.panel:nth-of-type(3){grid-column:span 6;}
@@ -77,19 +77,41 @@ html.dark :is(.muted,.reminder-note,.field-label,.sub,.eyebrow,.day-meta small){
 html.dark .status{color:var(--green)}
 html.dark .checkline{border-color:#ffffff1f}
 html.dark input[type=checkbox]{accent-color:#ff7ab8}
+  
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main>
 <header class="hero">
+  <div id="menuSlot"></div>
   <div class="eyebrow">little moments · little chapters</div>
   <h1>My 100-Day Diary</h1>
   <div class="sub">Your gentle little Instagram content planner ♡</div>
-  <div style="display:flex;justify-content:center;margin-top:12px">
-    <div id="accountToolbarSlot"></div>
-  </div>
-</header>  
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main>am content planner ♡</div></header>
+</header>
 <div class="meme-ribbon" id="memeRibbon"><span class="meme-emoji">🐣</span><span id="memeRibbonText">Creator mode: ON. Small steps, big dreams!</span><span class="meme-emoji">✨</span></div>
+<section class="panel" id="igDash">
+  <div class="ig-profile">
+    <div class="ig-avatar" id="igAvatar">✿</div>
+    <div class="ig-who"><strong id="handleText">Add your Instagram ID</strong><span class="pill" id="igType">Creator</span></div>
+    <button class="btn small" id="editProfile">Edit</button>
+  </div>
+  <a class="btn primary ig-visit" id="profileLink" href="#" target="_blank" rel="noopener">Visit profile ↗</a>
+  <div class="ig-stats">
+    <div class="ig-stat"><b id="igFollowers">—</b><small id="igFollowersL">Followers</small></div>
+    <div class="ig-stat"><b id="igPosts">—</b><small id="igPostsL">Posts</small></div>
+    <div class="ig-stat"><b id="igReels">—</b><small id="igReelsL">Reels</small></div>
+  </div>
+  <div class="ig-month">
+    <div class="panel-head"><span id="igMonthTitle">POSTING THIS MONTH</span><strong id="igMonthCount">0 / 12</strong></div>
+    <div class="progress"><div class="bar" id="igMonthBar"></div></div>
+    <div class="muted" id="igMonthNote"></div>
+  </div>
+  <div class="ig-cols">
+    <div><h3 id="igIdeasT">Content ideas</h3><div id="igIdeas"></div></div>
+    <div><h3 id="igGoalsT">Instagram goals</h3><div id="igGoals"></div>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="field" id="igGoalInput" maxlength="80"><button class="btn small" id="igGoalAdd" style="flex:none">Add</button></div></div>
+  </div>
+</section>
 <section class="panel"><div class="panel-head"><span>LANGUAGE / MOZHI</span><select class="field" id="languageSelect" style="max-width:170px"><option value="en">English</option><option value="ta">Tanglish</option></select></div><p class="reminder-note" id="languageHint" style="margin-bottom:0">Choose how you want to read your planner.</p><div class="vibe-card" id="vibeCard"><div class="vibe-face" id="vibeFace">🐣</div><div class="vibe-copy"><strong id="vibeTitle">Tiny steps count!</strong><p id="vibeText">Your first post does not need to be perfect. Start with one little moment.</p><span class="sticker" id="vibeSticker">YOU GOT THIS</span></div></div></section>
-<section class="panel"><div class="profile"><div class="avatar">✿</div><div class="profile-info"><strong id="handleText">Add your Instagram ID</strong><a id="profileLink" href="#" target="_blank" rel="noopener">Set up your profile ↗</a></div><button class="btn small" id="editProfile">Edit</button></div></section>
-<section class="panel"div cl><ass="panel-head"><span id="journeyHeading">YOUR 100-DAY JOURNEY</span><strong id="percent">0%</strong></div><div class="progress"><div class="bar" id="bar"></div></div><div class="panel-head"><span id="count">0 of 100 days completed</span><span id="left">100 to go</span></div><div class="row" style="margin-top:14px"><div><label class="field-label" for="startDate">Choose your Day 1 date</label><input class="field" type="date" id="startDate"></div><button class="btn primary" id="goToday" style="align-self:end">Open today's day</button></div><p class="muted" id="todayInfo" style="margin-bottom:0">Choose a start date to calculate your current day.</p></section>
+
+<section class="panel"><div class="panel-head"><span id="journeyHeading">YOUR 100-DAY JOURNEY</span><strong id="percent">0%</strong></div><div class="progress"><div class="bar" id="bar"></div></div><div class="panel-head"><span id="count">0 of 100 days completed</span><span id="left">100 to go</span></div><div class="row" style="margin-top:14px"><div><label class="field-label" for="startDate">Choose your Day 1 date</label><input class="field" type="date" id="startDate"></div><button class="btn primary" id="goToday" style="align-self:end">Open today's day</button></div><p class="muted" id="todayInfo" style="margin-bottom:0">Choose a start date to calculate your current day.</p></section>
 <section class="panel"><div class="panel-head"><span id="reminderHeading">DAILY REMINDERS</span><button class="btn small" id="saveReminders">Save times</button></div><div class="settings-grid" style="margin-top:12px"><div><label class="field-label" for="shootTime">Shoot reminder</label><input class="field" type="time" id="shootTime"></div><div><label class="field-label" for="editTime">Edit reminder</label><input class="field" type="time" id="editTime"></div><div><label class="field-label" for="uploadTime">Upload reminder</label><input class="field" type="time" id="uploadTime"></div><div style="display:flex;align-items:end"><button class="btn" id="enableNotifications" style="width:100%">Enable notifications</button></div></div><p class="reminder-note">Browser notifications can be checked while this planner is open. Reliable alerts while the browser is closed require a push-notification service; these saved times do not guarantee background alarms.</p><div id="reminderStatus" class="muted"></div></section>
 
 <section class="panel" id="analyticsPanel"><div class="panel-head"><span>INSTAGRAM GROWTH · ANALYTICS</span><span class="muted">Manual tracking</span></div>
@@ -109,11 +131,17 @@ html.dark input[type=checkbox]{accent-color:#ff7ab8}
 <div class="detail-block"><h3>Reel history</h3><div id="metricHistory" class="reminder-note">No results saved yet.</div></div>
 </section>
 
-<section class="panel" id="backupPanel" style="grid-column:1/-1"><div class="panel-head"><span>BACKUP</span></div><p class="reminder-note">Download a backup file now and then. Import it to restore your diary on a new phone or browser.</p><div class="row"><button class="btn primary" id="exportData">Export backup</button><button class="btn" id="importData">Import backup</button></div><input type="file" id="importFile" accept=".json,application/json" hidden></section>
+<section class="panel" id="backupPanel" style="display:none!important"><div class="panel-head"><span>BACKUP</span></div><p class="reminder-note">Download a backup file now and then. Import it to restore your diary on a new phone or browser.</p><div class="row"><button class="btn primary" id="exportData">Export backup</button><button class="btn" id="importData">Import backup</button></div><input type="file" id="importFile" accept=".json,application/json" hidden></section>
 <div class="toolbar"><select id="filter"><option value="all">All 100 days</option><option value="1">Phase 1 · Getting started</option><option value="2">Phase 2 · Everyday moments</option><option value="3">Phase 3 · Little routines</option><option value="4">Phase 4 · Personal chapters</option><option value="5">Phase 5 · Slow living</option><option value="6">Phase 6 · Looking back</option></select><button class="btn" id="reset">Reset progress</button></div>
 <div id="days"></div><footer>Your progress, dates, notes and manually entered analytics are saved in this browser on this device.</footer></main>
 <div class="modal-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><article class="modal"><div class="modal-top"><span class="eyebrow">your daily diary page</span><button class="close" id="closeDetail" aria-label="Close">×</button></div><span class="pill" id="detailPhase"></span><h2 id="detailTitle">Day 1</h2><p class="muted" id="detailDate"></p><div class="detail-block"><h3>Today's idea</h3><p id="detailIdea"></p></div><div class="detail-block"><h3>What to shoot</h3><ul id="shootList"></ul></div><div class="detail-block"><h3>Hook / on-screen text</h3><p id="detailHook"></p></div><div class="detail-block"><h3>Editing plan</h3><ul id="editList"></ul></div><div class="detail-block"><h3>Caption starter</h3><p id="detailCaption"></p></div><div class="detail-block"><h3>Your checklist <span class="task-progress" id="taskProgress"></span></h3><label class="checkline"><input type="checkbox" id="shootDone"> Shoot completed</label><label class="checkline"><input type="checkbox" id="editDone"> Edit completed</label><label class="checkline"><input type="checkbox" id="uploadDone"> Upload completed</label><label class="field-label" for="dayNote" style="margin-top:12px">Your notes</label><input class="field" id="dayNote" maxlength="240" placeholder="Add a reminder or your own idea…"></div><button class="btn primary" id="markDay" style="width:100%">Mark day as completed</button></article></div>
-<div class="modal-backdrop" id="profileBackdrop" role="dialog" aria-modal="true"><article class="modal"><div class="modal-top"><span class="eyebrow">your instagram</span><button class="close" id="closeProfile">×</button></div><h2>Set up your profile</h2><label class="field-label" for="handleInput">Instagram username</label><input class="field" id="handleInput" placeholder="e.g. deviiii._._"><p class="reminder-note">Enter your username without the @ symbol.</p><button class="btn primary" id="saveProfile" style="width:100%;margin-top:12px">Save profile</button></article></div>
+<div class="modal-backdrop" id="profileBackdrop" role="dialog" aria-modal="true"><article class="modal"><div class="modal-top"><span class="eyebrow" id="pmEyebrow">your instagram</span><button class="close" id="closeProfile">×</button></div><h2 id="pmTitle">Set up your profile</h2>
+<div class="pm-photo"><div class="ig-avatar" id="pmAvatar">✿</div><div><button class="btn small" id="pmPhotoBtn" type="button">Change photo</button> <button class="btn small" id="pmPhotoDel" type="button">Remove</button><input type="file" id="pmPhotoFile" accept="image/*" hidden></div></div>
+<label class="field-label" for="handleInput" id="pmUserL">Instagram username</label><input class="field" id="handleInput" placeholder="e.g. deviiii._._"><p class="reminder-note" id="pmUserHint">Enter your username without the @ symbol.</p>
+<label class="field-label" for="accountType" id="pmTypeL">Account type</label><select class="field" id="accountType"><option value="personal">Personal</option><option value="creator">Creator</option><option value="business">Business</option></select>
+<div class="settings-grid" style="margin-top:12px"><div><label class="field-label" for="pmFollowers" id="pmFollowersL">Followers</label><input class="field" type="number" min="0" id="pmFollowers"></div><div><label class="field-label" for="pmPosts" id="pmPostsL">Posts</label><input class="field" type="number" min="0" id="pmPosts"></div><div><label class="field-label" for="pmReels" id="pmReelsL">Reels</label><input class="field" type="number" min="0" id="pmReels"></div><div><label class="field-label" for="pmGoal" id="pmGoalL">Posts per month goal</label><input class="field" type="number" min="1" max="62" id="pmGoal"></div></div>
+<p class="reminder-note" id="pmAutoHint">Leave Followers, Posts or Reels empty to fill them automatically from your diary and analytics.</p>
+<button class="btn primary" id="saveProfile" style="width:100%;margin-top:12px">Save profile</button></article></div>
 <script>
 const ideas=[
 ['A little introduction','Film a few small moments from your day: opening the curtains, making a drink, getting ready and a quiet corner.','A little glimpse into my everyday life.','A few little moments from today. Nothing big, just life as it is. ♡'],
@@ -171,5 +199,7 @@ el('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return
 <script src="ideas.js"></script>
 <script src="features.js"></script>
 <script src="auto.js"></script>
-<script src="cloud-sync.js"></script> 
+<script src="cloud-sync.js"></script>
+<script src="menu.js"></script>
+<script src="dashboard.js"></script> 
 </body></html>
