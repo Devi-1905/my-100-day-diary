@@ -34,7 +34,7 @@
     const title = byId("detailTitle");
     if (title) title.textContent = `Day ${day} · ${data.title || "My own idea"}`;
     if (byId("detailIdea")) byId("detailIdea").textContent = data.idea || "";
-    if (byId("detailHook")) byId("detailHook").textContent = data.hook ? `“${data.hook}”` : "";
+    if (byId("detailHook")) byId("detailHook").textContent = data.hook || "";
     if (byId("detailCaption")) byId("detailCaption").textContent = data.caption || "";
     setList("shootList", data.shots);
     setList("editList", data.editing);
@@ -118,9 +118,9 @@
     };
     writeAll(all);
     showSavedContent(day);
-    if (typeof window.render === "function") window.render();
     byId("customDayStatus").textContent = "Saved on this browser and device ✓";
     closeEditor();
+    window.render();
   }
   function restoreOriginal() {
     const day = getDay();
@@ -130,8 +130,8 @@
     writeAll(all);
     // The planner's own openDay function repopulates its original built-in idea.
     if (typeof window.openDay === "function") window.openDay(day);
-    if (typeof window.render === "function") window.render();
     byId("customDayStatus").textContent = "Original planner idea restored.";
+    window.render();
     closeEditor();
   }
 
