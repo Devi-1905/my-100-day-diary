@@ -69,15 +69,53 @@ document.body.appendChild(overlay);
 const accountBadge = document.createElement('button');
 accountBadge.id = 'accountBadge';
 accountBadge.className = 'btn';
-accountBadge.textContent = 'My Account';
+accountBadge.type = 'button';
+accountBadge.title = 'Diary Account';
+accountBadge.setAttribute('aria-label', 'Diary Account');
+accountBadge.innerHTML = '👤';
 accountBadge.style.cssText = `
+  display:none;
+  width:42px;
+  height:42px;
+  padding:0;
+  border-radius:50%;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+`;
+
+const accountMenu = document.createElement('div');
+accountMenu.id = 'accountMenu';
+accountMenu.style.cssText = `
+  display:none;
   position:fixed;
   right:14px;
-  bottom:14px;
-  z-index:9998;
-  display:none;
+  top:70px;
+  z-index:100000;
+  width:250px;
+  padding:16px;
+  border-radius:16px;
+  background:var(--card, #fff);
+  color:var(--text, #222);
+  border:1px solid var(--border, #ddd);
+  box-shadow:0 8px 30px rgba(0,0,0,.18);
 `;
+
+accountMenu.innerHTML = `
+  <strong id="accountEmailLabel">Diary Account</strong>
+  <p id="accountSignedEmail" style="font-size:13px;overflow-wrap:anywhere"></p>
+  <button class="btn" id="accountLogoutBtn" style="width:100%">
+    Log out
+  </button>
+`;
+
 document.body.appendChild(accountBadge);
+document.body.appendChild(accountMenu);
+
+accountBadge.onclick = () => {
+  accountMenu.style.display =
+    accountMenu.style.display === 'none' ? 'block' : 'none';
+};
 
   const $ = id => document.getElementById(id);
   const message = text => $('accountMessage').textContent = text;
@@ -119,7 +157,7 @@ document.body.appendChild(accountBadge);
   };
 
   // Account logout
-  accountBadge.onclick = async () => {
+  $('accountLogoutBtn').onclick = async () => {
   if (!confirm('Log out of your diary account?')) return;
 
   const { error } = await client.auth.signOut();
@@ -168,9 +206,9 @@ document.body.appendChild(accountBadge);
     currentUser = user;
     loadingCloud = true;
 
-    accountBadge.textContent = user.email + ' · Log out';
+    $('accountSignedEmail').textContent = user.email;
     $('accountOverlay').style.display = 'none';
-accountBadge.style.display = 'block';
+accountBadge.style.display = 'flex';
 
     message('Loading your private diary...');
 
