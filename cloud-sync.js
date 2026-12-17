@@ -29,7 +29,7 @@ overlay.style.cssText = `
   padding:20px;
 `;
 
-const panel = document.createElement('section');
+const panel = .createElement('section');
 panel.className = 'panel';
 panel.style.cssText = `
   width:100%;
@@ -109,7 +109,12 @@ accountMenu.innerHTML = `
   </button>
 `;
 
-document.body.appendChild(accountBadge);
+const accountToolbarSlot = document.getElementById('accountToolbarSlot');
+if (accountToolbarSlot) {
+  accountToolbarSlot.appendChild(accountBadge);
+} else {
+  document.body.appendChild(accountBadge);
+}
 document.body.appendChild(accountMenu);
 
 accountBadge.onclick = () => {
