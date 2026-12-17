@@ -1,7 +1,7 @@
 /* "Log in with Instagram": each user sees only their own stats. */
 (() => {
 // Paste your function address here, e.g. https://abcd1234.supabase.co/functions/v1/ig
-const SERVER = '';
+const SERVER = 'https://cgjmqzqfdfknontdwhcj.supabase.co/functions/v1/ig';
 const SESSION = 'my100DayDiary_igSession', NONCE = 'my100DayDiary_igNonce';
 const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
 const note = document.createElement('p'); note.className = 'reminder-note'; note.id = 'autoStatus';
