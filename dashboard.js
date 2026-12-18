@@ -5,7 +5,7 @@
   const T = {
     en: { followers:'Followers', posts:'Posts', reels:'Reels', visit:'Visit profile ↗', setup:'Set up profile ↗', add:'Add',
       addId:'Add your Instagram ID', edit:'Edit', personal:'Personal', creator:'Creator', business:'Business',
-      month:'POSTING IN', growth:'Followers growth', growthNone:'No data yet. Type your followers in Edit, or add a check-in below.', growthOne:'Add one more day to see your growth.', change:'Change', monthLabel:'Posts this month', monthManual:'Typed by you in Edit.', footer:'Your progress, dates, notes and analytics are saved on this device, and synced to your account when you are logged in.', syncOn:'Auto-synced from Instagram · ', connect:'Connect Instagram', refreshL:'Refresh', monthNote:'Counted from days you marked as uploaded.', noStart:'Choose a Day 1 date to track monthly posts automatically.',
+      month:'POSTING IN', growth:'Followers growth', growthNone:'No data yet. Type your followers in Edit, or add a check-in below.', growthOne:'Add one more day to see your growth.', change:'Change', monthLabel:'Posts this month', monthManual:'Typed by you in Edit.', cropHint:'Drag the photo to move it. Use the slider to zoom.', fitL:'Fit', fillL:'Fill', useL:'Use photo', cancelL:'Cancel', footer:'Your progress, dates, notes and analytics are saved on this device, and synced to your account when you are logged in.', syncOn:'Auto-synced from Instagram · ', connect:'Connect Instagram', refreshL:'Refresh', monthNote:'Counted from days you marked as uploaded.', noStart:'Choose a Day 1 date to track monthly posts automatically.',
       ideas:'Content ideas', goals:'Instagram goals', goalPh:'e.g. Reach 1,000 followers', noGoals:'No goals yet. Add your first one.',
       allDone:'All caught up! 🎉', day:'Day', del:'Remove goal',
       eyebrow:'your instagram', title:'Set up your profile', photo:'Change photo', remove:'Remove', user:'Instagram username',
@@ -13,7 +13,7 @@
       auto:'Leave Followers, Posts, Reels or Posts this month empty to fill them automatically from your diary and analytics.', save:'Save profile' },
     ta: { followers:'Followers', posts:'Posts', reels:'Reels', visit:'Profile paarunga ↗', setup:'Profile set pannunga ↗', add:'Add',
       addId:'Instagram ID add pannunga', edit:'Edit pannunga', personal:'Personal', creator:'Creator', business:'Business',
-      month:'POSTING —', growth:'Followers growth', growthNone:'Innum data illa. Edit-la followers type pannunga illa check-in add pannunga.', growthOne:'Growth paarka innoru naal data add pannunga.', change:'Maatram', monthLabel:'Indha maadham posts', monthManual:'Neengal Edit-la type pannadhu.', footer:'Unga progress, dates, notes, analytics ellaam indha device-la save aagum. Login pannirundha unga account-layum sync aagum.', syncOn:'Instagram-la irundhu auto sync · ', connect:'Instagram connect pannunga', refreshL:'Refresh', monthNote:'Upload mudichadhaa mark pannina naatkal-la irundhu count aagum.', noStart:'Monthly posts auto-va track panna Day 1 date choose pannunga.',
+      month:'POSTING —', growth:'Followers growth', growthNone:'Innum data illa. Edit-la followers type pannunga illa check-in add pannunga.', growthOne:'Growth paarka innoru naal data add pannunga.', change:'Maatram', monthLabel:'Indha maadham posts', monthManual:'Neengal Edit-la type pannadhu.', cropHint:'Photo-va drag pannunga. Zoom-ku slider use pannunga.', fitL:'Fit', fillL:'Fill', useL:'Photo use pannunga', cancelL:'Cancel', footer:'Unga progress, dates, notes, analytics ellaam indha device-la save aagum. Login pannirundha unga account-layum sync aagum.', syncOn:'Instagram-la irundhu auto sync · ', connect:'Instagram connect pannunga', refreshL:'Refresh', monthNote:'Upload mudichadhaa mark pannina naatkal-la irundhu count aagum.', noStart:'Monthly posts auto-va track panna Day 1 date choose pannunga.',
       ideas:'Content ideas', goals:'Instagram goals', goalPh:'e.g. 1,000 followers reach pannanum', noGoals:'Goals innum illa. Modhal goal add pannunga.',
       allDone:'Ellam mudinjuduchu! 🎉', day:'Day', del:'Goal remove pannunga',
       eyebrow:'unga instagram', title:'Profile set pannunga', photo:'Photo maathunga', remove:'Remove', user:'Instagram username',
@@ -164,7 +164,7 @@
     set('pmEyebrow', t('eyebrow')); set('pmTitle', t('title')); set('pmPhotoBtn', t('photo')); set('pmPhotoDel', t('remove'));
     set('pmUserL', t('user')); set('pmUserHint', t('userHint')); set('pmTypeL', t('type'));
     set('pmFollowersL', t('followers')); set('pmPostsL', t('posts')); set('pmReelsL', t('reels')); set('pmGoalL', t('goal')); set('pmMonthL', t('monthLabel'));
-    set('pmAutoHint', t('auto')); set('saveProfile', t('save'));
+    set('pmAutoHint', t('auto')); set('pmCropHint', t('cropHint')); set('pmFit', t('fitL')); set('pmFill', t('fillL')); set('pmCropOk', t('useL')); set('pmCropCancel', t('cancelL')); set('saveProfile', t('save'));
     const sel = $('accountType'); if (sel) ['personal', 'creator', 'business'].forEach((v, i) => sel.options[i].textContent = t(v));
     const ft = document.querySelector('footer'); if (ft) ft.textContent = t('footer');
     drawFollowers();
@@ -239,16 +239,56 @@
   $('editProfile').onclick = () => showProfile();
   $('pmPhotoBtn').onclick = () => $('pmPhotoFile').click();
   $('pmPhotoDel').onclick = () => { pending = ''; setAvatar($('pmAvatar'), ''); };
+  /* photo cropper: drag to move, slider to zoom, Fit / Fill */
+  const S = 240, OUT = 256;
+  const crop = document.createElement('div');
+  crop.id = 'pmCrop'; crop.hidden = true; crop.style.cssText = 'margin:0 0 14px;text-align:center';
+  crop.innerHTML = `<canvas id="pmCanvas" width="${S}" height="${S}" style="width:${S}px;height:${S}px;max-width:100%;border-radius:50%;touch-action:none;cursor:grab;background:#fff;box-shadow:0 0 0 3px var(--accent)"></canvas>
+    <p class="reminder-note" id="pmCropHint"></p>
+    <input type="range" id="pmZoom" style="width:80%;accent-color:var(--accent)" step="0.001">
+    <div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="btn small" id="pmFit"></button><button type="button" class="btn small" id="pmFill"></button><button type="button" class="btn primary small" id="pmCropOk"></button><button type="button" class="btn small" id="pmCropCancel"></button></div>`;
+  document.querySelector('.pm-photo').after(crop);
+  const cv = $('pmCanvas'), cx = cv.getContext('2d'), zoom = $('pmZoom');
+  let img = null, sc = 1, ox = 0, oy = 0, fitSc = 1, fillSc = 1, drag = null;
+  const clampPos = () => {
+    const w = img.width * sc, h = img.height * sc;
+    ox = w <= S ? (S - w) / 2 : Math.min(0, Math.max(S - w, ox));
+    oy = h <= S ? (S - h) / 2 : Math.min(0, Math.max(S - h, oy));
+  };
+  const paint = (ctx, k) => {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, S * k, S * k);
+    ctx.drawImage(img, ox * k, oy * k, img.width * sc * k, img.height * sc * k);
+  };
+  const redraw = () => { clampPos(); paint(cx, 1); zoom.value = sc; };
+  const setScale = ns => {
+    const cxm = S / 2, cym = S / 2, r = ns / sc;
+    ox = cxm - (cxm - ox) * r; oy = cym - (cym - oy) * r; sc = ns; redraw();
+  };
+  zoom.oninput = () => setScale(Number(zoom.value));
+  $('pmFit').onclick = () => setScale(fitSc);
+  $('pmFill').onclick = () => setScale(fillSc);
+  cv.addEventListener('pointerdown', e => { if (!img) return; drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const k = S / cv.getBoundingClientRect().width; ox = drag.ox + (e.clientX - drag.x) * k; oy = drag.oy + (e.clientY - drag.y) * k; redraw(); });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('wheel', e => { if (!img) return; e.preventDefault(); setScale(Math.min(Number(zoom.max), Math.max(Number(zoom.min), sc * (e.deltaY < 0 ? 1.08 : 0.92)))); }, { passive: false });
+  $('pmCropCancel').onclick = () => { crop.hidden = true; img = null; };
+  $('pmCropOk').onclick = () => {
+    if (!img) return;
+    const out = document.createElement('canvas'); out.width = out.height = OUT;
+    paint(out.getContext('2d'), OUT / S);
+    pending = out.toDataURL('image/jpeg', 0.88); setAvatar($('pmAvatar'), pending);
+    crop.hidden = true; img = null;
+  };
   $('pmPhotoFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
-    const img = new Image(), url = URL.createObjectURL(f);
-    img.onload = () => {
-      const S = 192, c = document.createElement('canvas'); c.width = c.height = S;
-      const m = Math.min(img.width, img.height);
-      c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
-      pending = c.toDataURL('image/jpeg', 0.82); setAvatar($('pmAvatar'), pending); URL.revokeObjectURL(url);
+    const im = new Image(), url = URL.createObjectURL(f);
+    im.onload = () => {
+      img = im; fitSc = Math.min(S / im.width, S / im.height); fillSc = Math.max(S / im.width, S / im.height);
+      zoom.min = fitSc; zoom.max = fillSc * 3; sc = fillSc; ox = (S - im.width * sc) / 2; oy = (S - im.height * sc) / 2;
+      crop.hidden = false; redraw(); crop.scrollIntoView({ block: 'nearest' }); URL.revokeObjectURL(url);
     };
-    img.src = url; e.target.value = '';
+    im.src = url; e.target.value = '';
   };
   const numOrNull = id => { const v = $(id).value.trim(); return v === '' ? null : Math.max(0, Math.round(Number(v) || 0)); };
   $('saveProfile').onclick = () => {
