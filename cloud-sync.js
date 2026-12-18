@@ -257,6 +257,7 @@ accountBadge.style.display = 'flex';
 
   window.diaryCloud = {
     getUser: () => currentUser,
+    getToken: async () => { const { data } = await client.auth.getSession(); return data.session ? data.session.access_token : null; },
     showLogin: () => { overlay.style.display = 'flex'; },
     logout: doLogout,
     changePassword: async pw => (await client.auth.updateUser({ password: pw })).error

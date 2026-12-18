@@ -3,6 +3,7 @@
   const css = document.createElement('style');
   css.textContent = `
   #menuSlot{position:absolute;top:10px;right:10px;z-index:50}
+  @media(max-width:699px){.hero{padding-top:60px!important}}
   #menuBtn{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
   #menuBtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
   #menuList{display:none;position:absolute;right:0;top:52px;min-width:220px;padding:8px;text-align:left;

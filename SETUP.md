@@ -1,31 +1,17 @@
-# Stage 1 setup
+# My 100-Day Diary
 
-Skip the earlier GitHub Actions setup (insta.yml and the IG_TOKEN secret). If you added them, delete both, and delete insta-stats.json if it exists.
+Static site (GitHub Pages) with optional account login and cloud saving through Supabase.
 
-## 1. Supabase (free)
-1. Create a project at supabase.com.
-2. SQL Editor: paste server/schema.sql and press Run.
-3. Edge Functions: deploy a new function using the editor. Name it `ig`, paste server/ig.ts, deploy.
-4. In the function's settings, turn OFF "Verify JWT".
-5. Copy the function address: https://YOUR-PROJECT.supabase.co/functions/v1/ig
+## Files
+- index.html: the app (styles + main script)
+- editable-days.js, ideas.js, features.js: day editor, 100 ideas, extra features
+- cloud-sync.js: login and cloud saving (Supabase table `diary_data`)
+- menu.js: top-right menu (login/logout, account settings, theme, export, import)
+- dashboard.js: Instagram dashboard (profile, stats, monthly progress, ideas, goals, followers chart)
+- sw.js, manifest.webmanifest, icon.svg: installable app and offline cache
 
-## 2. Meta app (developers.facebook.com)
-1. Open Instagram > API setup with Instagram login.
-2. In Business login settings, add this OAuth redirect URI: YOUR-FUNCTION-ADDRESS/callback
-3. Note the Instagram app ID and Instagram app secret shown in the Instagram setup page.
-4. Add yourself and friends as Instagram testers (App roles). Each tester accepts the invite in Instagram.
-   Each needs a Creator or Business account.
+## Updating the site
+Upload the changed files to the repo root, commit, then hard-refresh (Ctrl+Shift+R / Cmd+Shift+R).
 
-## 3. Secrets (Supabase > Edge Functions > Secrets)
-- IG_APP_ID      = Instagram app ID
-- IG_APP_SECRET  = Instagram app secret
-- SITE_URL       = https://devi-1905.github.io/my-100-day-diary/index.html
-
-Never put the app secret in GitHub or in a chat.
-
-## 4. Website
-1. In website/auto.js, put your function address between the quotes in: const SERVER = '';
-2. Upload everything inside website/ to your GitHub repo.
-3. Refresh the site twice, go to the Analytics section and press "Log in with Instagram".
-
-Note: Supabase may pause free projects that are not used for a while. Restart it from the Supabase dashboard.
+## Instagram numbers
+Followers, Posts, Reels and Posts this month are typed in the dashboard (Edit). Automatic Instagram sync is not used.

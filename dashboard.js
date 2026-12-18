@@ -5,25 +5,37 @@
   const T = {
     en: { followers:'Followers', posts:'Posts', reels:'Reels', visit:'Visit profile ↗', setup:'Set up profile ↗', add:'Add',
       addId:'Add your Instagram ID', edit:'Edit', personal:'Personal', creator:'Creator', business:'Business',
-      month:'POSTING IN', monthNote:'Counted from days you marked as uploaded.', noStart:'Choose a Day 1 date to track monthly posts automatically.',
+      month:'POSTING IN', growth:'Followers growth', growthNone:'No data yet. Type your followers in Edit, or add a check-in below.', growthOne:'Add one more day to see your growth.', change:'Change', monthLabel:'Posts this month', monthManual:'Typed by you in Edit.', footer:'Your progress, dates, notes and analytics are saved on this device, and synced to your account when you are logged in.', syncOn:'Auto-synced from Instagram · ', connect:'Connect Instagram', refreshL:'Refresh', monthNote:'Counted from days you marked as uploaded.', noStart:'Choose a Day 1 date to track monthly posts automatically.',
       ideas:'Content ideas', goals:'Instagram goals', goalPh:'e.g. Reach 1,000 followers', noGoals:'No goals yet. Add your first one.',
       allDone:'All caught up! 🎉', day:'Day', del:'Remove goal',
       eyebrow:'your instagram', title:'Set up your profile', photo:'Change photo', remove:'Remove', user:'Instagram username',
       userHint:'Enter your username without the @ symbol.', type:'Account type', goal:'Posts per month goal',
-      auto:'Leave Followers, Posts or Reels empty to fill them automatically from your diary and analytics.', save:'Save profile' },
+      auto:'Leave Followers, Posts, Reels or Posts this month empty to fill them automatically from your diary and analytics.', save:'Save profile' },
     ta: { followers:'Followers', posts:'Posts', reels:'Reels', visit:'Profile paarunga ↗', setup:'Profile set pannunga ↗', add:'Add',
       addId:'Instagram ID add pannunga', edit:'Edit pannunga', personal:'Personal', creator:'Creator', business:'Business',
-      month:'POSTING —', monthNote:'Upload mudichadhaa mark pannina naatkal-la irundhu count aagum.', noStart:'Monthly posts auto-va track panna Day 1 date choose pannunga.',
+      month:'POSTING —', growth:'Followers growth', growthNone:'Innum data illa. Edit-la followers type pannunga illa check-in add pannunga.', growthOne:'Growth paarka innoru naal data add pannunga.', change:'Maatram', monthLabel:'Indha maadham posts', monthManual:'Neengal Edit-la type pannadhu.', footer:'Unga progress, dates, notes, analytics ellaam indha device-la save aagum. Login pannirundha unga account-layum sync aagum.', syncOn:'Instagram-la irundhu auto sync · ', connect:'Instagram connect pannunga', refreshL:'Refresh', monthNote:'Upload mudichadhaa mark pannina naatkal-la irundhu count aagum.', noStart:'Monthly posts auto-va track panna Day 1 date choose pannunga.',
       ideas:'Content ideas', goals:'Instagram goals', goalPh:'e.g. 1,000 followers reach pannanum', noGoals:'Goals innum illa. Modhal goal add pannunga.',
       allDone:'Ellam mudinjuduchu! 🎉', day:'Day', del:'Goal remove pannunga',
       eyebrow:'unga instagram', title:'Profile set pannunga', photo:'Photo maathunga', remove:'Remove', user:'Instagram username',
       userHint:'@ illama username type pannunga.', type:'Account type', goal:'Maadhathukku post goal',
-      auto:'Followers, Posts, Reels-a khaali-a vittaa diary & analytics-la irundhu auto-va fill aagum.', save:'Profile save pannunga' }
+      auto:'Followers, Posts, Reels, Indha maadham posts-a khaali-a vittaa diary & analytics-la irundhu auto-va fill aagum.', save:'Profile save pannunga' }
   };
   const t = k => T[lang()][k];
   const ig = () => (state.ig = state.ig || {});
   const hasNum = v => v !== undefined && v !== null && v !== '';
   const fmtN = n => (n === null || n === undefined) ? '—' : Number(n).toLocaleString();
+  const todayKey = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const monthKey = () => todayKey().slice(0, 7);
+  function followerPoints() {
+    const m = new Map();
+    (state.analytics || []).forEach(x => { if (Number(x.followers) > 0) m.set(x.date, Number(x.followers)); });
+    (state.igHistory || []).forEach(x => { if (Number(x.followers) > 0) m.set(x.date, Number(x.followers)); });
+    return [...m].sort((a, b) => a[0].localeCompare(b[0])).slice(-12);
+  }
+  function followerNow() {
+    const p = followerPoints(); if (p.length) return p[p.length - 1][1];
+    const g = ig(); return hasNum(g.followers) ? g.followers : null;
+  }
   const isUp = n => !!(state.days && state.days[n] && state.days[n].upload);
   const isDone = n => { const d = state.days && state.days[n]; return !!(d && d.shoot && d.edit && d.upload); };
 
@@ -31,7 +43,6 @@
   css.textContent = `
   main>section#igDash{grid-column:1/-1}
   main>section.panel:nth-of-type(4){grid-column:1/-1}
-  @media(min-width:900px){main>section#igDash{max-width:980px;width:100%;justify-self:center}}
   .ig-profile{display:flex;align-items:center;gap:12px}
   .ig-avatar{width:64px;height:64px;flex:none;border-radius:50%;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;font-size:26px;box-shadow:0 0 0 3px var(--accent)}
   .ig-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
@@ -53,7 +64,7 @@
   .ig-goal span{flex:1;min-width:0;overflow-wrap:anywhere}
   .ig-goal.done span{text-decoration:line-through;color:var(--muted)}
   .ig-goal button{border:0;background:transparent;color:var(--muted);font-size:18px;padding:0 4px}
-  .pm-photo{display:flex;align-items:center;gap:14px;margin:12px 0}`;
+  .pm-photo{display:flex;align-items:center;gap:14px;margin:20px 0 14px}`;
   document.head.appendChild(css);
 
   function setAvatar(el, url) { el.style.backgroundImage = url ? `url("${url}")` : ''; el.textContent = url ? '' : '✿'; }
@@ -63,22 +74,39 @@
     const g = ig(), h = (state.handle || '').replace(/^@/, '');
     const an = state.analytics || [];
     $('handleText').textContent = h ? '@' + h : t('addId');
-    const type = ['personal', 'creator', 'business'].includes(g.type) ? g.type : 'creator';
+    const liveType = state.igLive && ({ BUSINESS: 'business', MEDIA_CREATOR: 'creator' })[state.igLive.type];
+    const type = liveType || (['personal', 'creator', 'business'].includes(g.type) ? g.type : 'creator');
     $('igType').textContent = t(type);
     $('editProfile').textContent = t('edit');
     const a = $('profileLink');
     a.textContent = h ? t('visit') : t('setup');
     a.href = h ? 'https://www.instagram.com/' + encodeURIComponent(h) + '/' : '#';
     a.onclick = h ? null : e => { e.preventDefault(); showProfile(); };
-    setAvatar($('igAvatar'), g.avatar);
+    setAvatar($('igAvatar'), g.avatar || (state.igLive && state.igLive.picture) || '');
 
     const sorted = [...an].sort((x, y) => String(x.date).localeCompare(String(y.date)));
-    const autoF = sorted.length ? sorted[sorted.length - 1].followers : null;
+    const withF = sorted.filter(x => Number(x.followers) > 0);
+    const autoF = withF.length ? withF[withF.length - 1].followers : null;
     let uploaded = 0; for (let n = 1; n <= 100; n++) if (isUp(n)) uploaded++;
-    $('igFollowers').textContent = fmtN(hasNum(g.followers) ? g.followers : autoF);
-    $('igPosts').textContent = fmtN(hasNum(g.posts) ? g.posts : (uploaded || (state.startDate ? 0 : null)));
-    $('igReels').textContent = fmtN(hasNum(g.reels) ? g.reels : (an.length || null));
+    const live = state.igLive || null;
+    $('igFollowers').textContent = fmtN(live && hasNum(live.followers) ? live.followers : followerNow());
+    $('igPosts').textContent = fmtN(live && hasNum(live.posts) ? live.posts : hasNum(g.posts) ? g.posts : (uploaded || (state.startDate ? 0 : null)));
+    $('igReels').textContent = fmtN(live && hasNum(live.reels) ? live.reels : hasNum(g.reels) ? g.reels : (an.length || null));
     $('igFollowersL').textContent = t('followers'); $('igPostsL').textContent = t('posts'); $('igReelsL').textContent = t('reels');
+
+    /* sync status */
+    let sy = $('igSync');
+    if (!sy) { sy = document.createElement('div'); sy.id = 'igSync'; sy.className = 'muted'; sy.style.cssText = 'margin-top:8px;text-align:center'; document.querySelector('.ig-stats').after(sy); }
+    const cb = $('igConnect'), canConnect = cb && cb.closest('.row') && !cb.closest('.row').hidden;
+    sy.innerHTML = '';
+    if (live && live.updated) {
+      sy.append(t('syncOn') + new Date(live.updated).toLocaleString() + ' ');
+      const r = document.createElement('button'); r.type = 'button'; r.className = 'btn small'; r.textContent = '↻ ' + t('refreshL');
+      r.onclick = () => cb && cb.click(); sy.append(r);
+    } else if (canConnect) {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'btn small'; c.textContent = '🔗 ' + t('connect');
+      c.onclick = () => cb.click(); sy.append(c);
+    }
 
     /* monthly progress */
     const goal = Math.max(1, Number(g.monthlyGoal) || 12), now = new Date();
@@ -88,11 +116,13 @@
       const d = dateFor(n);
       if (d && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) count++;
     }
+    const manualM = g.monthPosts && g.monthPosts.m === monthKey() ? Number(g.monthPosts.n) : null;
+    if (manualM !== null) count = manualM;
     const mName = now.toLocaleDateString(lang() === 'ta' ? 'en-IN' : undefined, { month: 'long' }).toUpperCase();
     $('igMonthTitle').textContent = lang() === 'ta' ? mName + ' POSTING' : t('month') + ' ' + mName;
     $('igMonthCount').textContent = count + ' / ' + goal;
     $('igMonthBar').style.width = Math.min(100, Math.round(count / goal * 100)) + '%';
-    $('igMonthNote').textContent = state.startDate ? t('monthNote') : t('noStart');
+    $('igMonthNote').textContent = manualM !== null ? t('monthManual') : (state.startDate ? t('monthNote') : t('noStart'));
 
     /* content ideas: next 3 unfinished days */
     $('igIdeasT').textContent = t('ideas');
@@ -133,9 +163,54 @@
     const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
     set('pmEyebrow', t('eyebrow')); set('pmTitle', t('title')); set('pmPhotoBtn', t('photo')); set('pmPhotoDel', t('remove'));
     set('pmUserL', t('user')); set('pmUserHint', t('userHint')); set('pmTypeL', t('type'));
-    set('pmFollowersL', t('followers')); set('pmPostsL', t('posts')); set('pmReelsL', t('reels')); set('pmGoalL', t('goal'));
+    set('pmFollowersL', t('followers')); set('pmPostsL', t('posts')); set('pmReelsL', t('reels')); set('pmGoalL', t('goal')); set('pmMonthL', t('monthLabel'));
     set('pmAutoHint', t('auto')); set('saveProfile', t('save'));
     const sel = $('accountType'); if (sel) ['personal', 'creator', 'business'].forEach((v, i) => sel.options[i].textContent = t(v));
+    const ft = document.querySelector('footer'); if (ft) ft.textContent = t('footer');
+    drawFollowers();
+  }
+
+  /* followers growth chart (from typed numbers and check-ins) */
+  function syncFollowerTiles() {
+    const pts = followerPoints(), a = $('latestFollowers'), c = $('followerChange');
+    if (!a || !c || !pts.length) return;
+    a.textContent = pts[pts.length - 1][1].toLocaleString();
+    const diff = pts[pts.length - 1][1] - pts[0][1];
+    c.textContent = (diff > 0 ? '+' : '') + diff.toLocaleString();
+  }
+  function drawFollowers() {
+    syncFollowerTiles();
+    let box = $('followersChart');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'detail-block'; box.id = 'followersChart';
+      const anchor = $('viewsChart'); if (anchor) anchor.before(box); else $('analyticsPanel').append(box);
+    }
+    const pts = followerPoints(), h3 = document.createElement('h3'); h3.textContent = t('growth');
+    box.replaceChildren(h3);
+    if (pts.length < 2) {
+      const p = document.createElement('p'); p.className = 'muted';
+      p.textContent = pts.length ? fmtN(pts[0][1]) + ' · ' + t('growthOne') : t('growthNone');
+      box.append(p); return;
+    }
+    const W = 600, H = 140, P = 14, vals = pts.map(x => x[1]), min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
+    const xy = pts.map((x, i) => [P + i * (W - 2 * P) / (pts.length - 1), H - P - (x[1] - min) / span * (H - 2 * P)]);
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.cssText = 'width:100%;max-height:150px;display:block';
+    const line = document.createElementNS(NS, 'polyline');
+    line.setAttribute('points', xy.map(q => q.join(',')).join(' '));
+    line.setAttribute('fill', 'none'); line.setAttribute('stroke', 'currentColor'); line.setAttribute('stroke-width', '4');
+    line.setAttribute('stroke-linejoin', 'round'); line.setAttribute('stroke-linecap', 'round'); line.style.color = 'var(--accent)';
+    svg.append(line);
+    xy.forEach(q => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); c.setAttribute('r', 5.5); c.style.fill = 'var(--accent)'; svg.append(c); });
+    const diff = vals[vals.length - 1] - vals[0];
+    const cap = document.createElement('p'); cap.className = 'muted'; cap.style.cssText = 'display:flex;justify-content:space-between;gap:8px;margin:6px 0 0';
+    const a1 = document.createElement('span'); a1.textContent = pts[0][0] + ' · ' + fmtN(vals[0]);
+    const a2 = document.createElement('span'); a2.textContent = pts[pts.length - 1][0] + ' · ' + fmtN(vals[vals.length - 1]);
+    cap.append(a1, a2);
+    const ch = document.createElement('p'); ch.style.cssText = 'margin:6px 0 0;font-weight:800;color:var(--accent)';
+    ch.textContent = t('change') + ': ' + (diff > 0 ? '+' : '') + diff.toLocaleString();
+    const wrap = document.createElement('div'); wrap.style.cssText = 'max-width:600px;margin:0 auto';
+    wrap.append(svg, cap, ch); box.append(wrap);
   }
 
   /* goals add */
@@ -157,6 +232,7 @@
     $('pmPosts').value = hasNum(g.posts) ? g.posts : '';
     $('pmReels').value = hasNum(g.reels) ? g.reels : '';
     $('pmGoal').value = g.monthlyGoal || 12;
+    $('pmMonth').value = g.monthPosts && g.monthPosts.m === monthKey() ? g.monthPosts.n : '';
     setAvatar($('pmAvatar'), g.avatar);
     $('profileBackdrop').classList.add('show');
   };
@@ -181,6 +257,8 @@
     g.type = $('accountType').value;
     g.followers = numOrNull('pmFollowers'); g.posts = numOrNull('pmPosts'); g.reels = numOrNull('pmReels');
     g.monthlyGoal = Math.max(1, numOrNull('pmGoal') || 12);
+    const mp = numOrNull('pmMonth'); g.monthPosts = mp === null ? null : { m: monthKey(), n: mp };
+    if (g.followers > 0) state.igHistory = [...(state.igHistory || []).filter(x => x.date !== todayKey()), { date: todayKey(), followers: g.followers }].slice(-400);
     if (pending !== undefined) g.avatar = pending;
     save(); closeModal('profileBackdrop');
   };
@@ -189,7 +267,9 @@
   const _save = save; save = function () { _save.apply(this, arguments); drawDash(); };
   const _lang = applyLanguage; applyLanguage = function () { _lang.apply(this, arguments); drawDash(); if (window.diaryMenuLang) window.diaryMenuLang(); };
   const _dp = drawProfile; drawProfile = function () { _dp.apply(this, arguments); drawDash(); };
+  const _ra = renderAnalytics; renderAnalytics = function () { _ra.apply(this, arguments); drawFollowers(); };
   $('languageSelect').addEventListener('change', () => { drawDash(); if (window.diaryMenuLang) window.diaryMenuLang(); });
+  document.querySelectorAll('.ig-stat').forEach(el => { el.style.cursor = 'pointer'; el.onclick = () => showProfile(); });
   drawDash();
   if (window.diaryMenuLang) window.diaryMenuLang();
 })();
