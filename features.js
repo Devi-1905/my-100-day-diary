@@ -146,10 +146,10 @@ let dark = ''; try { dark = localStorage.getItem('my100DayDiary_dark'); } catch 
 setDark(!!dark);
 let prompter = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompter = e; });
-const bar = el('div', { className: 'row' },
-  button('📲 Install app', async () => { if (prompter) { prompter.prompt(); prompter = null; } else alert(L('Open your browser menu and choose "Add to Home screen" or "Install app".', 'Browser menu-la "Add to Home screen" illa "Install app" select pannunga.')); }));
-bar.style.cssText = 'margin-top:12px;justify-content:center';
-document.querySelector('.hero').append(bar);
+window.diaryInstall = () => {
+  if (prompter) { prompter.prompt(); prompter = null; }
+  else alert(L('Open your browser menu and choose "Add to Home screen" or "Install app".', 'Browser menu-la "Add to Home screen" illa "Install app" select pannunga.'));
+};
 window.setDiaryDark = setDark;
 
 document.getElementById('languageSelect').addEventListener('change', () => { renderAnalytics(); drawTags(); drawSkip(); });

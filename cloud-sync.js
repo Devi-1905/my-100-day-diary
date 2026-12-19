@@ -5,6 +5,9 @@
   const KEY = 'my100DayDiary_v2';
   const CUSTOM_KEY = 'my100DayDiary_customIdeas_v2';
 
+  // If the login library could not load (for example offline), the diary still works locally.
+  if (!window.supabase) { console.warn('Login service unavailable; running without cloud sync.'); return; }
+
   const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY

@@ -2,7 +2,7 @@
 (() => {
   const css = document.createElement('style');
   css.textContent = `
-  #menuSlot{position:absolute;top:10px;right:10px;z-index:50}
+  #menuSlot{position:absolute;top:10px;right:10px;z-index:5}
   @media(max-width:699px){.hero{padding-top:60px!important}}
   #menuBtn{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
   #menuBtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
@@ -13,6 +13,7 @@
   #menuList button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);
     font:14px Arial,sans-serif;padding:11px 10px;border-radius:11px;text-align:left}
   #menuList button:hover{background:var(--soft)}
+  #menuList button[hidden]{display:none}
   #menuList hr{border:0;border-top:1px solid var(--line);margin:4px 0}
   html.dark #menuList{background:#221a38;border-color:#58428a}
   html.dark #menuList button:hover{background:#33264f}`;
@@ -30,6 +31,7 @@
       <button type="button" id="miAccount" role="menuitem">⚙️ <span>Account settings</span></button>
       <hr>
       <button type="button" id="miTheme" role="menuitem"></button>
+      <button type="button" id="miInstall" role="menuitem"></button>
       <hr>
       <button type="button" id="miExport" role="menuitem">⬇️ <span>Export backup</span></button>
       <button type="button" id="miImport" role="menuitem">⬆️ <span>Import backup</span></button>
@@ -39,14 +41,14 @@
   const lang = () => (typeof state !== 'undefined' && state.language === 'ta') ? 'ta' : 'en';
   const M = {
     en: { menu:'Menu', notIn:'Not logged in', login:'Log in', logout:'Log out', account:'Account settings',
-      dark:'Dark theme', light:'Light theme', exp:'Export backup', imp:'Import backup',
+      dark:'Dark theme', light:'Light theme', install:'Install app', exp:'Export backup', imp:'Import backup',
       eyebrow:'account settings', title:'Your account', signed:'Signed in as', cpw:'Change password',
       ph:'New password (min 6 characters)', upd:'Update password', short:'Use at least 6 characters.',
       updating:'Updating…', done:'Password updated.', unavailable:'Account service is not available right now.',
       oTitle:'YOUR PRIVATE DIARY', oText:'Create an account or log in to access your diary.', oEmail:'Email address',
       oPw:'Password', oSign:'Sign up', oLogin:'Log in', oSkip:'Continue without account' },
     ta: { menu:'Menu', notIn:'Login pannala', login:'Login pannunga', logout:'Logout pannunga', account:'Account settings',
-      dark:'Dark theme-ku maathunga', light:'Light theme-ku maathunga', exp:'Backup export pannunga', imp:'Backup import pannunga',
+      dark:'Dark theme-ku maathunga', light:'Light theme-ku maathunga', install:'App install pannunga', exp:'Backup export pannunga', imp:'Backup import pannunga',
       eyebrow:'account settings', title:'Unga account', signed:'Login pannirukkadhu', cpw:'Password maathunga',
       ph:'Pudhu password (kuraindhadhu 6 ezhuthu)', upd:'Password update pannunga', short:'Kuraindhadhu 6 ezhuthu use pannunga.',
       updating:'Update aagudhu…', done:'Password update aachu.', unavailable:'Account service ippo available illa.',
@@ -64,6 +66,8 @@
     $('menuWho').textContent = u ? u.email : tt('notIn');
     $('miAuth').innerHTML = u ? '🚪 <span>' + tt('logout') + '</span>' : '🔑 <span>' + tt('login') + '</span>';
     $('miTheme').innerHTML = isDark() ? '☀️ <span>' + tt('light') + '</span>' : '🌙 <span>' + tt('dark') + '</span>';
+    $('miInstall').innerHTML = '📲 <span>' + tt('install') + '</span>';
+    $('miInstall').hidden = !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     $('miAccount').innerHTML = '⚙️ <span>' + tt('account') + '</span>';
     $('miExport').innerHTML = '⬇️ <span>' + tt('exp') + '</span>';
     $('miImport').innerHTML = '⬆️ <span>' + tt('imp') + '</span>';
@@ -108,6 +112,9 @@
     else { document.documentElement.classList.toggle('dark', on); try { localStorage.setItem('my100DayDiary_dark', on ? '1' : ''); } catch (_) {} }
     refresh(); close();
   };
+
+  $('miInstall').onclick = () => { close(); if (window.diaryInstall) window.diaryInstall(); };
+  addEventListener('appinstalled', refresh);
 
   $('miExport').onclick = () => { close(); $('exportData').click(); };
   $('miImport').onclick = () => { close(); $('importData').click(); };
